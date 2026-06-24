@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casinha Dos 5 — Gestão</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F8F9FC;
+  --sidebar:#1E2A3A;
+  --sidebar-active:#2D3F54;
+  --accent:#2563EB;
+  --accent2:#16A34A;
+  --danger:#DC2626;
+  --warn:#D97706;
+  --text:#111827;
+  --muted:#6B7280;
+  --border:#E5E7EB;
+  --card:#FFFFFF;
+  --green-light:#DCFCE7;
+  --green-text:#15803D;
+  --red-light:#FEE2E2;
+  --red-text:#B91C1C;
+  --yellow-light:#FEF3C7;
+  --yellow-text:#B45309;
+  --blue-light:#DBEAFE;
+  --blue-text:#1D4ED8;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden;font-size:14px}
+
+/* SIDEBAR */
+.sidebar{width:220px;background:var(--sidebar);display:flex;flex-direction:column;flex-shrink:0;height:100vh}
+.sidebar-logo{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo-icon{width:36px;height:36px;background:#2563EB;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:8px}
+.logo-name{font-size:13px;font-weight:700;color:#fff}
+.logo-sub{font-size:11px;color:rgba(255,255,255,.45);margin-top:1px}
+.nav{flex:1;padding:12px 0;overflow-y:auto}
+.nav-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.3);letter-spacing:.08em;text-transform:uppercase;padding:10px 16px 4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;color:rgba(255,255,255,.6);border-left:3px solid transparent;transition:all .15s;font-size:13px}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:var(--sidebar-active);color:#fff;border-left-color:var(--accent)}
+.nav-item svg{width:16px;height:16px;flex-shrink:0}
+.sidebar-user{padding:14px 16px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.user-name{font-size:12px;font-weight:600;color:#fff}
+.user-role{font-size:11px;color:rgba(255,255,255,.4)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-left h1{font-size:18px;font-weight:700;color:var(--text)}
+.topbar-left p{font-size:12px;color:var(--muted);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#1D4ED8}
+.btn-outline{background:#fff;color:var(--text);border:1px solid var(--border)}
+.btn-outline:hover{background:var(--bg)}
+.btn-green{background:var(--accent2);color:#fff;font-size:12px;padding:5px 10px}
+.btn-green:hover{background:#15803D}
+.content{flex:1;overflow-y:auto;padding:24px}
+
+/* PAGES */
+.page{display:none}
+.page.active{display:block}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+.kpi-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:18px}
+.kpi-icon.blue{background:var(--blue-light)}
+.kpi-icon.green{background:var(--green-light)}
+.kpi-icon.red{background:var(--red-light)}
+.kpi-icon.yellow{background:var(--yellow-light)}
+.kpi-icon.purple{background:#F3E8FF}
+.kpi-value{font-size:26px;font-weight:800;color:var(--text);line-height:1}
+.kpi-label{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* CARDS GRID */
+.cards-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.cards-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+.card-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px}
+.card-sub{font-size:12px;color:var(--muted);margin-bottom:16px}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-green{background:var(--green-light);color:var(--green-text)}
+.badge-red{background:var(--red-light);color:var(--red-text)}
+.badge-yellow{background:var(--yellow-light);color:var(--yellow-text)}
+.badge-blue{background:var(--blue-light);color:var(--blue-text)}
+.badge-gray{background:#F3F4F6;color:#374151}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{border-bottom:1px solid var(--border)}
+th{text-align:left;padding:10px 12px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+td{padding:11px 12px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#F9FAFB}
+
+/* FILTERS */
+.filters{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:7px 12px;flex:1;max-width:280px}
+.search-box input{border:none;outline:none;font-size:13px;color:var(--text);width:100%;background:transparent}
+.filter-select{padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--text);background:#fff;cursor:pointer;outline:none}
+
+/* TABS */
+.tabs{display:flex;gap:4px;margin-bottom:20px;background:#F3F4F6;padding:4px;border-radius:10px;width:fit-content}
+.tab{padding:7px 16px;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted);transition:all .15s}
+.tab.active{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.stat-box{background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+.stat-num{font-size:28px;font-weight:800;line-height:1}
+.stat-num.blue{color:var(--accent)}
+.stat-num.green{color:var(--accent2)}
+.stat-num.red{color:var(--danger)}
+.stat-num.yellow{color:var(--warn)}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* FUNCIONARIO CARD */
+.func-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.func-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;position:relative}
+.func-card .badge{position:absolute;top:16px;right:16px}
+.func-avatar{width:44px;height:44px;border-radius:50%;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px}
+.func-name{font-size:14px;font-weight:700;color:var(--text)}
+.func-role{font-size:12px;color:var(--muted);margin-bottom:10px}
+.func-info{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.func-info span{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.func-sal{font-size:13px;font-weight:700;color:var(--accent2)}
+.func-actions{display:flex;gap:6px;margin-top:10px}
+.func-actions button{width:30px;height:30px;border-radius:7px;border:1px solid var(--border);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px}
+.func-actions button:hover{background:var(--bg)}
+
+/* BAR CHART */
+.bar-chart{display:flex;flex-direction:column;gap:10px}
+.bar-row{display:flex;align-items:center;gap:12px}
+.bar-month{width:70px;font-size:12px;color:var(--muted);text-align:right;flex-shrink:0}
+.bar-track{flex:1;height:28px;background:#F3F4F6;border-radius:6px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:10px;font-size:11px;font-weight:600;color:#fff;white-space:nowrap;transition:width .4s}
+.bar-fill.green{background:#16A34A}
+.bar-fill.red{background:#EF4444;opacity:.6}
+.bar-pct{width:80px;font-size:11px;color:var(--muted);text-align:right;flex-shrink:0}
+
+/* PRESENCA TABLE */
+.pres-state{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.pres-state.presente{background:var(--green-light);color:var(--green-text)}
+.pres-state.falta{background:var(--red-light);color:var(--red-text)}
+.pres-state.justificada{background:var(--yellow-light);color:var(--yellow-text)}
+.pres-state.doenca{background:#F3E8FF;color:#7C3AED}
+.alterar-btn{padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:11px;cursor:pointer;color:var(--text)}
+.alterar-btn:hover{background:var(--bg)}
+
+/* SECTION HEADER */
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-hdr h2{font-size:15px;font-weight:700}
+
+/* SUMMARY ROW for Pagamentos */
+.summary-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.sum-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.sum-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sum-val{font-size:18px;font-weight:800;color:var(--text)}
+.sum-lbl{font-size:11px;color:var(--muted)}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:20px 0}
+
+/* ALERT BOX */
+.alert{background:#FEF3C7;border:1px solid #FDE68A;border-radius:10px;padding:14px 16px;margin-bottom:20px;font-size:13px;color:#92400E;display:flex;align-items:flex-start;gap:10px}
+
+/* RELATORIO KPIs */
+.rel-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.rel-kpi{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center}
+.rel-kpi-val{font-size:22px;font-weight:800;color:var(--text)}
+.rel-kpi-lbl{font-size:12px;color:var(--muted);margin-top:4px}
+
+.turma-table td:first-child{font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🏫</div>
+    <div class="logo-name">Casinha Dos 5</div>
+    <div class="logo-sub">DaGu · Creche</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-label">Principal</div>
+    <div class="nav-item active" onclick="go('dashboard',this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="2"/></svg>
+      Painel de Controlo
+    </div>
+    <div class="nav-item" onclick="go('criancas',this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      Crianças
+    </div>
+    <div class="nav-item" onclick="go('presencas',this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Presenças
+    </div>
+    <div class="nav-item" onclick="go('pagamentos',this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      Pagamentos
+    </div>
+    <div class="nav-item" onclick="go('funcionarios',this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M2 21c0-4 3.1-7 7-7"/><circle cx="17" cy="11" r="3"/><path d="M14 21c0-2.8 1.3-5 3-5s3 2.2 3 5"/></svg>
+      Funcionários
+    </div>
+    <div class="nav-item" onclick="go('relatorios',this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-6"/></svg>
+      Relatórios
+    </div>
+  </nav>
+  <div class="sidebar-user">
+    <div class="user-avatar">A</div>
+    <div>
+      <div class="user-name">Administrador</div>
+      <div class="user-role">Gestor</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar" id="topbar">
+    <div class="topbar-left">
+      <h1 id="page-title">Painel de Controlo</h1>
+      <p id="page-date">quarta-feira, 24 de junho de 2026</p>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-outline" onclick="alert('Funcionalidade de exportação')">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar
+      </button>
+      <button class="btn btn-primary" id="topbar-btn" onclick="topAction()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span id="topbar-btn-label">Nova Acção</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <div class="page active" id="page-dashboard">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon blue">👶</div>
+        <div class="kpi-value">61</div>
+        <div class="kpi-label">Crianças Inscritas</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon green">✅</div>
+        <div class="kpi-value" style="color:var(--accent2)">43</div>
+        <div class="kpi-label">Pagamentos em Dia</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon red">⚠️</div>
+        <div class="kpi-value" style="color:var(--danger)">11</div>
+        <div class="kpi-label">Pagamentos em Atraso</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon yellow">💰</div>
+        <div class="kpi-value" style="font-size:18px">3.155.150 Kz</div>
+        <div class="kpi-label">Receita Mensal Esperada</div>
+      </div>
+    </div>
+
+    <div class="alert">
+      🔴 <div><strong>Pagamentos em atraso — acção urgente:</strong> Azriel Emanuel de Castro · Elvís Pontes Domingos · Laís Luana Cutonda · Luísa Armando Domingos</div>
+    </div>
+
+    <div class="cards-2">
+      <div class="card">
+        <div class="card-title">Distribuição por Sala</div>
+        <div class="card-sub">Total de 61 crianças activas</div>
+        <table>
+          <thead><tr><th>Sala</th><th>Alunos</th><th>Mensalidade</th><th>Receita/mês</th></tr></thead>
+          <tbody>
+            <tr><td><span class="dot" style="background:#2563EB"></span>Sala 1-2 Anos</td><td><strong>20</strong></td><td>51.150–55.000 Kz</td><td>1.082.300 Kz</td></tr>
+            <tr><td><span class="dot" style="background:#16A34A"></span>Sala 3 Anos</td><td><strong>17</strong></td><td>45.000–80.000 Kz</td><td>865.000 Kz</td></tr>
+            <tr><td><span class="dot" style="background:#D97706"></span>Sala 4 Anos</td><td><strong>13</strong></td><td>50.000–100.000 Kz</td><td>710.000 Kz</td></tr>
+            <tr><td><span class="dot" style="background:#7C3AED"></span>Sala 5-8 Anos</td><td><strong>11</strong></td><td>35.000–95.000 Kz</td><td>497.850 Kz</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">Incidentes Recentes</div>
+        <div class="card-sub">Situações que requerem atenção</div>
+        <table>
+          <thead><tr><th>Data</th><th>Criança</th><th>Tipo</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td>10/06</td><td>Azriel E. Castro</td><td>Atraso pagamento</td><td><span class="badge badge-red">Aberto</span></td></tr>
+            <tr><td>10/06</td><td>Elvís P. Domingos</td><td>Atraso pagamento</td><td><span class="badge badge-red">Aberto</span></td></tr>
+            <tr><td>10/06</td><td>Laís L. Cutonda</td><td>Atraso pagamento</td><td><span class="badge badge-red">Aberto</span></td></tr>
+            <tr><td>10/06</td><td>Luísa A. Domingos</td><td>Atraso pagamento</td><td><span class="badge badge-red">Aberto</span></td></tr>
+            <tr><td>24/06</td><td>Todas as salas</td><td>Presenças não actualizadas</td><td><span class="badge badge-yellow">Pendente</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="cards-3">
+      <div class="kpi-card" style="border-radius:12px;border:1px solid var(--border)">
+        <div class="kpi-icon green">💵</div>
+        <div class="kpi-value" style="font-size:20px">1.655.000 Kz</div>
+        <div class="kpi-label">Total Recebido — Junho</div>
+      </div>
+      <div class="kpi-card" style="border-radius:12px;border:1px solid var(--border)">
+        <div class="kpi-icon red">📤</div>
+        <div class="kpi-value" style="font-size:20px">1.875.000 Kz</div>
+        <div class="kpi-label">Total Despesas — Junho</div>
+      </div>
+      <div class="kpi-card" style="border-radius:12px;border:1px solid var(--border)">
+        <div class="kpi-icon yellow">👔</div>
+        <div class="kpi-value" style="font-size:20px">10</div>
+        <div class="kpi-label">Funcionários Activos</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CRIANÇAS ═══ -->
+  <div class="page" id="page-criancas">
+    <div class="filters">
+      <div class="search-box">
+        <svg width="14" height="14" fill="none" stroke="#9CA3AF" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" placeholder="Pesquisar criança..." oninput="filterCriancas(this.value)">
+      </div>
+      <select class="filter-select" onchange="filterBySala(this.value)">
+        <option value="">Todas as Turmas</option>
+        <option>Sala 1-2 Anos</option>
+        <option>Sala 3 Anos</option>
+        <option>Sala 4 Anos</option>
+        <option>Sala 5-8 Anos</option>
+      </select>
+      <select class="filter-select" onchange="filterByEstado(this.value)">
+        <option value="">Todos</option>
+        <option>Activo</option>
+        <option>Inactivo</option>
+      </select>
+      <button class="btn btn-primary" style="margin-left:auto" onclick="alert('Formulário de nova criança')">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nova Criança
+      </button>
+    </div>
+    <div class="card" style="padding:0">
+      <div class="table-wrap">
+        <table id="criancas-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Nome</th><th>Turma</th><th>Encarregado</th><th>Contacto</th><th>Mensalidade</th><th>Estado</th><th>Acções</th>
+            </tr>
+          </thead>
+          <tbody id="criancas-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PRESENÇAS ═══ -->
+  <div class="page" id="page-presencas">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div class="tabs" id="sala-tabs">
+        <div class="tab active" onclick="switchSala('1-2',this)">Sala 1-2 Anos</div>
+        <div class="tab" onclick="switchSala('3',this)">Sala 3 Anos</div>
+        <div class="tab" onclick="switchSala('4',this)">Sala 4 Anos</div>
+        <div class="tab" onclick="switchSala('5-8',this)">Sala 5-8 Anos</div>
+      </div>
+      <div style="font-size:13px;color:var(--muted)">📅 24/06/2026</div>
+    </div>
+    <div class="stats-row" id="pres-stats">
+      <div class="stat-box"><div class="stat-num blue" id="p-total">20</div><div class="stat-lbl">Total</div></div>
+      <div class="stat-box"><div class="stat-num green" id="p-pres">0</div><div class="stat-lbl">Presentes</div></div>
+      <div class="stat-box"><div class="stat-num red" id="p-falt">20</div><div class="stat-lbl">Faltas</div></div>
+      <div class="stat-box"><div class="stat-num yellow" id="p-just">0</div><div class="stat-lbl">Justificadas</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:#7C3AED" id="p-doenc">0</div><div class="stat-lbl">Doença</div></div>
+    </div>
+    <div class="card" style="padding:0">
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600" id="pres-header">Lista de Presenças — Sala 1-2 Anos <span style="color:var(--muted);font-weight:400;float:right">2026-06-24</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nº</th><th>Nome da Criança</th><th>Estado</th><th>Acção</th></tr></thead>
+          <tbody id="pres-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PAGAMENTOS ═══ -->
+  <div class="page" id="page-pagamentos">
+    <div class="summary-bar">
+      <div class="sum-card"><div class="sum-icon" style="background:var(--green-light)">✅</div><div><div class="sum-val" style="color:var(--accent2)" id="pag-pago-n">0</div><div class="sum-lbl">Pagos</div></div></div>
+      <div class="sum-card"><div class="sum-icon" style="background:var(--yellow-light)">⏳</div><div><div class="sum-val" style="color:var(--warn)" id="pag-pend-n">61</div><div class="sum-lbl">Pendentes</div></div></div>
+      <div class="sum-card"><div class="sum-icon" style="background:var(--red-light)">⚠️</div><div><div class="sum-val" style="color:var(--danger)" id="pag-atra-n">0</div><div class="sum-lbl">Atrasados</div></div></div>
+      <div class="sum-card"><div class="sum-icon" style="background:var(--blue-light)">💵</div><div><div class="sum-val" style="font-size:15px" id="pag-total">0 Kz</div><div class="sum-lbl">Total Recebido</div></div></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div class="filters" style="margin:0;flex:1">
+        <div class="search-box">
+          <svg width="14" height="14" fill="none" stroke="#9CA3AF" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Pesquisar..." oninput="filterPag(this.value)">
+        </div>
+        <select class="filter-select" id="pag-mes" onchange="renderPag()">
+          <option>Junho</option><option>Janeiro</option><option>Fevereiro</option><option>Março</option><option>Abril</option><option>Maio</option><option>Julho</option><option>Agosto</option><option>Setembro</option><option>Outubro</option><option>Novembro</option><option>Dezembro</option>
+        </select>
+        <select class="filter-select" id="pag-turma" onchange="renderPag()">
+          <option value="">Todas as Turmas</option>
+          <option>Sala 1-2 Anos</option><option>Sala 3 Anos</option><option>Sala 4 Anos</option><option>Sala 5-8 Anos</option>
+        </select>
+        <select class="filter-select" id="pag-estado" onchange="renderPag()">
+          <option value="">Todos</option><option>Pago</option><option>Pendente</option><option>Atrasado</option>
+        </select>
+      </div>
+      <div style="margin-left:12px;font-size:13px;color:var(--danger);font-weight:600">Total em Dívida: <span id="divida-total">3.299.150 Kz</span></div>
+    </div>
+    <div class="card" style="padding:0">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Criança</th><th>Turma</th><th>Mês</th><th>Valor</th><th>Vencimento</th><th>Estado</th><th>Método</th><th>Acção</th></tr></thead>
+          <tbody id="pag-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ FUNCIONÁRIOS ═══ -->
+  <div class="page" id="page-funcionarios">
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+      <div class="kpi-card"><div class="kpi-icon blue">👔</div><div class="kpi-value">10</div><div class="kpi-label">Funcionários Activos</div></div>
+      <div class="kpi-card"><div class="kpi-icon red">🚫</div><div class="kpi-value">0</div><div class="kpi-label">Inactivos</div></div>
+      <div class="kpi-card"><div class="kpi-icon green">💰</div><div class="kpi-value" style="font-size:20px">1.620.000 Kz</div><div class="kpi-label">Massa Salarial Mensal</div></div>
+    </div>
+    <div class="filters" style="margin-bottom:16px">
+      <div class="search-box">
+        <svg width="14" height="14" fill="none" stroke="#9CA3AF" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" placeholder="Pesquisar funcionário...">
+      </div>
+      <button class="btn btn-primary" style="margin-left:auto" onclick="alert('Formulário de novo funcionário')">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Novo Funcionário
+      </button>
+    </div>
+    <div class="func-grid" id="func-grid"></div>
+  </div>
+
+  <!-- ═══ RELATÓRIOS ═══ -->
+  <div class="page" id="page-relatorios">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div>
+        <div style="font-size:15px;font-weight:700">Relatórios Anuais</div>
+        <div style="font-size:12px;color:var(--muted)">Visão geral do desempenho da creche</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <select class="filter-select">
+          <option>2026</option><option>2025</option>
+        </select>
+        <button class="btn btn-outline">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Exportar
+        </button>
+      </div>
+    </div>
+
+    <div class="rel-kpis">
+      <div class="rel-kpi"><div class="rel-kpi-val">61</div><div class="rel-kpi-lbl">Crianças Inscritas</div></div>
+      <div class="rel-kpi"><div class="rel-kpi-val" style="color:var(--accent2)">16.495.750 Kz</div><div class="rel-kpi-lbl">Total Recebido (ano)</div></div>
+      <div class="rel-kpi"><div class="rel-kpi-val" style="color:var(--danger)">23.094.050 Kz</div><div class="rel-kpi-lbl">Total em Dívida</div></div>
+      <div class="rel-kpi"><div class="rel-kpi-val">10</div><div class="rel-kpi-lbl">Funcionários</div></div>
+    </div>
+
+    <div class="cards-2">
+      <div class="card">
+        <div class="card-title">Receitas Mensais</div>
+        <div class="card-sub">Comparativo entre total esperado e total recebido por mês</div>
+        <div class="bar-chart" id="bar-chart"></div>
+        <div style="display:flex;gap:16px;margin-top:12px">
+          <span style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;background:#16A34A;border-radius:2px;display:inline-block"></span>Recebido</span>
+          <span style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;background:#EF4444;border-radius:2px;opacity:.7;display:inline-block"></span>Em dívida</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Análise por Turma</div>
+        <div class="card-sub">Rentabilidade e média de mensalidade por sala</div>
+        <table class="turma-table">
+          <thead><tr><th>Sala</th><th>Alunos</th><th>Receita/mês</th><th>Média/aluno</th></tr></thead>
+          <tbody>
+            <tr><td><span class="dot" style="background:#2563EB"></span>1-2 Anos</td><td>20</td><td>1.082.300 Kz</td><td>54.115 Kz</td></tr>
+            <tr><td><span class="dot" style="background:#16A34A"></span>3 Anos</td><td>17</td><td>865.000 Kz</td><td>50.882 Kz</td></tr>
+            <tr><td><span class="dot" style="background:#D97706"></span>4 Anos</td><td>13</td><td>710.000 Kz</td><td>54.615 Kz</td></tr>
+            <tr><td><span class="dot" style="background:#7C3AED"></span>5-8 Anos</td><td>11</td><td>497.850 Kz</td><td>45.259 Kz</td></tr>
+            <tr><td><strong>TOTAL</strong></td><td><strong>61</strong></td><td><strong>3.155.150 Kz</strong></td><td><strong>51.723 Kz</strong></td></tr>
+          </tbody>
+        </table>
+        <div class="divider"></div>
+        <div class="card-title">Resumo Salarial</div>
+        <table>
+          <thead><tr><th>Departamento</th><th>Pessoas</th><th>Salários</th></tr></thead>
+          <tbody>
+            <tr><td>Direcção</td><td>1</td><td>250.000 Kz</td></tr>
+            <tr><td>Educação</td><td>5</td><td>895.000 Kz</td></tr>
+            <tr><td>Terapia</td><td>1</td><td>200.000 Kz</td></tr>
+            <tr><td>Operações</td><td>3</td><td>275.000 Kz</td></tr>
+            <tr><td><strong>TOTAL</strong></td><td><strong>10</strong></td><td><strong>1.620.000 Kz</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────
+const criancas = [
+  {id:1,nome:"Asafe Ntanguandi da Costa Eliseu",sala:"Sala 1-2 Anos",enc:"Da Costa Eliseu",tel:"+244 923 456 789",mens:55000,terapia:false},
+  {id:2,nome:"Kiene Akin Muhungo Zangula",sala:"Sala 1-2 Anos",enc:"Muhungo Zangula",tel:"+244 924 567 890",mens:55000,terapia:false},
+  {id:3,nome:"Delmy C.F. de Melo Raimundo",sala:"Sala 1-2 Anos",enc:"De Melo Raimundo",tel:"+244 925 678 901",mens:55000,terapia:false},
+  {id:4,nome:"Delmar Esanju Manuel de Lemos",sala:"Sala 1-2 Anos",enc:"Manuel de Lemos",tel:"+244 926 789 012",mens:55000,terapia:false},
+  {id:5,nome:"António Ricardo Situzaya",sala:"Sala 1-2 Anos",enc:"Situzaya",tel:"+244 927 890 123",mens:55000,terapia:false},
+  {id:6,nome:"Diogo Henriques Kula Rocha",sala:"Sala 1-2 Anos",enc:"Kula Rocha",tel:"+244 928 901 234",mens:55000,terapia:false},
+  {id:7,nome:"Eliezer Carlos Muconda",sala:"Sala 1-2 Anos",enc:"Carlos Muconda",tel:"+244 929 012 345",mens:55000,terapia:false},
+  {id:8,nome:"Josef Emanuel Mussuel Caculo",sala:"Sala 1-2 Anos",enc:"Mussuel Caculo",tel:"+244 930 123 456",mens:51150,terapia:false},
+  {id:9,nome:"Kayden Viliano Francisco",sala:"Sala 1-2 Anos",enc:"Viliano Francisco",tel:"+244 931 234 567",mens:55000,terapia:false},
+  {id:10,nome:"Ousmani Imanuel Barry",sala:"Sala 1-2 Anos",enc:"Imanuel Barry",tel:"+244 932 345 678",mens:55000,terapia:false},
+  {id:11,nome:"Nduka Penhor Daniel",sala:"Sala 1-2 Anos",enc:"Penhor Daniel",tel:"+244 933 456 789",mens:55000,terapia:false},
+  {id:12,nome:"Eloa Hortência Domingos Firmino",sala:"Sala 1-2 Anos",enc:"Domingos Firmino",tel:"+244 934 567 890",mens:55000,terapia:false},
+  {id:13,nome:"Ágatha Kieza de Carvalho Raimundo",sala:"Sala 1-2 Anos",enc:"De Carvalho Raimundo",tel:"+244 935 678 901",mens:55000,terapia:false},
+  {id:14,nome:"Delfina Alberto Lourenço",sala:"Sala 1-2 Anos",enc:"Alberto Lourenço",tel:"+244 936 789 012",mens:55000,terapia:false},
+  {id:15,nome:"Alanice da Graça Viti Cahamba Marcelino",sala:"Sala 1-2 Anos",enc:"Cahamba Marcelino",tel:"+244 937 890 123",mens:55000,terapia:false},
+  {id:16,nome:"Atália Cristina Makonda Kitadi",sala:"Sala 1-2 Anos",enc:"Makonda Kitadi",tel:"+244 938 901 234",mens:55000,terapia:false},
+  {id:17,nome:"Zuwena Tuzolana de Carvalho António",sala:"Sala 1-2 Anos",enc:"De Carvalho António",tel:"+244 939 012 345",mens:51150,terapia:false},
+  {id:18,nome:"Derick Eliezer Gonga Famorosa",sala:"Sala 1-2 Anos",enc:"Gonga Famorosa",tel:"+244 940 123 456",mens:55000,terapia:false},
+  {id:19,nome:"Chrisette Catarina Kaweto Francisco",sala:"Sala 1-2 Anos",enc:"Kaweto Francisco",tel:"+244 941 234 567",mens:55000,terapia:false},
+  {id:20,nome:"Lukeny Osvaldo Bartolomeu Nkutxi",sala:"Sala 1-2 Anos",enc:"Bartolomeu Nkutxi",tel:"+244 942 345 678",mens:55000,terapia:false},
+  {id:21,nome:"Luísa Armando Domingos",sala:"Sala 3 Anos",enc:"Armando Domingos",tel:"+244 943 456 789",mens:45000,terapia:false},
+  {id:22,nome:"Anaya Emanuela Lamba de Oliveira",sala:"Sala 3 Anos",enc:"Lamba de Oliveira",tel:"+244 944 567 890",mens:50000,terapia:false},
+  {id:23,nome:"Suzana de Azevedo Pitra Mateus",sala:"Sala 3 Anos",enc:"Pitra Mateus",tel:"+244 945 678 901",mens:50000,terapia:false},
+  {id:24,nome:"Azriel Emanuel Macanga de Castro",sala:"Sala 3 Anos",enc:"Macanga de Castro",tel:"+244 946 789 012",mens:80000,terapia:true},
+  {id:25,nome:"Yolando Júnior Miguel Bandeira",sala:"Sala 3 Anos",enc:"Miguel Bandeira",tel:"+244 947 890 123",mens:50000,terapia:false},
+  {id:26,nome:"Daniel Feleciano Ngelesi Munia",sala:"Sala 3 Anos",enc:"Ngelesi Munia",tel:"+244 948 901 234",mens:50000,terapia:false},
+  {id:27,nome:"Diego Otchaly Faria de Sá",sala:"Sala 3 Anos",enc:"Faria de Sá",tel:"+244 949 012 345",mens:50000,terapia:false},
+  {id:28,nome:"Tarso Panzo Nicolau",sala:"Sala 3 Anos",enc:"Panzo Nicolau",tel:"+244 950 123 456",mens:50000,terapia:false},
+  {id:29,nome:"Romeu Muluei Chicoca",sala:"Sala 3 Anos",enc:"Muluei Chicoca",tel:"+244 951 234 567",mens:50000,terapia:false},
+  {id:30,nome:"Akin Efrain da Tumba Bohamará",sala:"Sala 3 Anos",enc:"Da Tumba Bohamará",tel:"+244 952 345 678",mens:50000,terapia:false},
+  {id:31,nome:"Ammiel Benedito de Lemos Geremias",sala:"Sala 3 Anos",enc:"De Lemos Geremias",tel:"+244 953 456 789",mens:50000,terapia:false},
+  {id:32,nome:"Jorsany Orquídea Francisco André",sala:"Sala 3 Anos",enc:"Francisco André",tel:"+244 954 567 890",mens:50000,terapia:false},
+  {id:33,nome:"Jaclénio Amaro da Costa Pereira",sala:"Sala 3 Anos",enc:"Da Costa Pereira",tel:"+244 955 678 901",mens:50000,terapia:false},
+  {id:34,nome:"Nur Fernanda da Costa Cadete Diogo",sala:"Sala 3 Anos",enc:"Cadete Diogo",tel:"+244 956 789 012",mens:50000,terapia:false},
+  {id:35,nome:"Uriel João Panda Miguel",sala:"Sala 3 Anos",enc:"Panda Miguel",tel:"+244 957 890 123",mens:50000,terapia:false},
+  {id:36,nome:"Zuri Tukayana de Carvalho António",sala:"Sala 3 Anos",enc:"De Carvalho António",tel:"+244 958 901 234",mens:50000,terapia:false},
+  {id:37,nome:"Anael Adérito Sonhi Correia",sala:"Sala 3 Anos",enc:"Sonhi Correia",tel:"+244 959 012 345",mens:50000,terapia:false},
+  {id:38,nome:"Otchinhelo Franck Manuel Congo",sala:"Sala 4 Anos",enc:"Manuel Congo",tel:"+244 960 123 456",mens:50000,terapia:false},
+  {id:39,nome:"Adrielly Silva Manuel Santos",sala:"Sala 4 Anos",enc:"Manuel Santos",tel:"+244 961 234 567",mens:50000,terapia:false},
+  {id:40,nome:"Luna Cristal dos Santos Micolo",sala:"Sala 4 Anos",enc:"Santos Micolo",tel:"+244 962 345 678",mens:50000,terapia:false},
+  {id:41,nome:"Bruno Bizerra Fialho António",sala:"Sala 4 Anos",enc:"Fialho António",tel:"+244 963 456 789",mens:50000,terapia:false},
+  {id:42,nome:"Leonildo José André dos Santos",sala:"Sala 4 Anos",enc:"André dos Santos",tel:"+244 964 567 890",mens:50000,terapia:false},
+  {id:43,nome:"Celestino Inácio de Abreu Mateus",sala:"Sala 4 Anos",enc:"De Abreu Mateus",tel:"+244 965 678 901",mens:50000,terapia:false},
+  {id:44,nome:"Elvís Pontes Domingos",sala:"Sala 4 Anos",enc:"Pontes Domingos",tel:"+244 966 789 012",mens:80000,terapia:true},
+  {id:45,nome:"Lúcio Junta Gomes",sala:"Sala 4 Anos",enc:"Junta Gomes",tel:"+244 967 890 123",mens:50000,terapia:false},
+  {id:46,nome:"Osvaldo Osmar Hassimwe António",sala:"Sala 4 Anos",enc:"Hassimwe António",tel:"+244 968 901 234",mens:50000,terapia:false},
+  {id:47,nome:"Sandra Livongue Joaquim",sala:"Sala 4 Anos",enc:"Livongue Joaquim",tel:"+244 969 012 345",mens:80000,terapia:true},
+  {id:48,nome:"Laís Luana Lutumba Cutonda",sala:"Sala 4 Anos",enc:"Lutumba Cutonda",tel:"+244 970 123 456",mens:100000,terapia:true},
+  {id:49,nome:"Nisa Suzana Pendia Kachchhi",sala:"Sala 4 Anos",enc:"Pendia Kachchhi",tel:"+244 971 234 567",mens:50000,terapia:false},
+  {id:50,nome:"Erick Rafael Tonino Mendes Dias",sala:"Sala 4 Anos",enc:"Mendes Dias",tel:"+244 972 345 678",mens:50000,terapia:false},
+  {id:51,nome:"Antoniel Cristiano Mussuel Caculo",sala:"Sala 5-8 Anos",enc:"Mussuel Caculo",tel:"+244 973 456 789",mens:45000,terapia:false},
+  {id:52,nome:"Anael Miguel A.L. Ribeiro",sala:"Sala 5-8 Anos",enc:"A.L. Ribeiro",tel:"+244 974 567 890",mens:75000,terapia:true},
+  {id:53,nome:"Aniel Rafael A.L. Ribeiro",sala:"Sala 5-8 Anos",enc:"A.L. Ribeiro",tel:"+244 975 678 901",mens:71850,terapia:true},
+  {id:54,nome:"Kaylane Maria Fernando Moniz",sala:"Sala 5-8 Anos",enc:"Fernando Moniz",tel:"+244 976 789 012",mens:45000,terapia:false},
+  {id:55,nome:"Luana Katena Cuanda Bizerra Grande",sala:"Sala 5-8 Anos",enc:"Bizerra Grande",tel:"+244 977 890 123",mens:45000,terapia:false},
+  {id:56,nome:"Lariela Branca Celestino",sala:"Sala 5-8 Anos",enc:"Branca Celestino",tel:"+244 978 901 234",mens:45000,terapia:false},
+  {id:57,nome:"Ayla Inês Balanga Chibuabua",sala:"Sala 5-8 Anos",enc:"Balanga Chibuabua",tel:"+244 979 012 345",mens:95000,terapia:true},
+  {id:58,nome:"Benedito Uriel Kayaya Afonso",sala:"Sala 5-8 Anos",enc:"Kayaya Afonso",tel:"+244 980 123 456",mens:45000,terapia:false},
+  {id:59,nome:"Pedro Marcelino Gomes",sala:"Sala 5-8 Anos",enc:"Marcelino Gomes",tel:"+244 981 234 567",mens:35000,terapia:false},
+  {id:60,nome:"Sidney Júnior Tchicolate Rafael",sala:"Sala 5-8 Anos",enc:"Tchicolate Rafael",tel:"+244 982 345 678",mens:35000,terapia:false},
+  {id:61,nome:"Artur Ademar Muieba Gando",sala:"Sala 5-8 Anos",enc:"Muieba Gando",tel:"+244 983 456 789",mens:35000,terapia:false},
+];
+
+const funcionarios = [
+  {nome:"Maria da Conceição",cargo:"Directora Pedagógica",tel:"+244 900 111 222",email:"directora@casinha5.com",admissao:"2020-01-15",sal:250000},
+  {nome:"Ana Paula Fernandes",cargo:"Educadora — Sala 1-2 Anos",tel:"+244 901 222 333",email:"ana.fernandes@casinha5.com",admissao:"2021-03-01",sal:180000},
+  {nome:"Carla Domingos",cargo:"Educadora — Sala 3 Anos",tel:"+244 902 333 444",email:"carla.domingos@casinha5.com",admissao:"2021-06-15",sal:175000},
+  {nome:"Elisa Mateus",cargo:"Educadora — Sala 4 Anos",tel:"+244 903 444 555",email:"elisa.mateus@casinha5.com",admissao:"2022-01-10",sal:175000},
+  {nome:"Fernando Lopes",cargo:"Educador — Sala 5-8 Anos",tel:"+244 904 555 666",email:"fernando.lopes@casinha5.com",admissao:"2022-03-15",sal:165000},
+  {nome:"Joana Kilamba",cargo:"Auxiliar de Limpeza",tel:"+244 905 666 777",email:"joana.kilamba@casinha5.com",admissao:"2023-01-01",sal:85000},
+  {nome:"Dr. Carlos Sousa",cargo:"Terapeuta (Externo)",tel:"+244 906 777 888",email:"carlos.sousa@casinha5.com",admissao:"2022-09-01",sal:200000},
+  {nome:"Rosa Nunes",cargo:"Cozinheira",tel:"+244 907 888 999",email:"rosa.nunes@casinha5.com",admissao:"2020-02-01",sal:90000},
+  {nome:"António Mateus",cargo:"Auxiliar de Educação",tel:"+244 908 999 000",email:"antonio.mateus@casinha5.com",admissao:"2023-04-01",sal:120000},
+  {nome:"Manuel Costa",cargo:"Motorista",tel:"+244 909 000 111",email:"manuel.costa@casinha5.com",admissao:"2022-10-01",sal:180000},
+];
+
+const meses = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+
+// pagamentos state: idx -> estado
+let pagEstado = {};
+criancas.forEach(c=>{ pagEstado[c.id]="Pendente"; });
+
+// presencas state: nome -> estado
+let presEstado = {};
+criancas.forEach(c=>{ presEstado[c.nome]="Falta"; });
+
+let currentSala = "1-2";
+let searchQuery = "";
+let salaBySala = {"1-2":"Sala 1-2 Anos","3":"Sala 3 Anos","4":"Sala 4 Anos","5-8":"Sala 5-8 Anos"};
+
+// ── NAVIGATION ────────────────────────────────────────────────
+const pageTitles = {
+  dashboard:"Painel de Controlo",
+  criancas:"Registo de Crianças",
+  presencas:"Controlo de Presenças",
+  pagamentos:"Gestão de Pagamentos",
+  funcionarios:"Funcionários",
+  relatorios:"Relatórios"
+};
+const pageBtns = {
+  dashboard:"Nova Acção",
+  criancas:"Nova Criança",
+  presencas:"Guardar Presenças",
+  pagamentos:"Exportar Mês",
+  funcionarios:"Novo Funcionário",
+  relatorios:"Exportar"
+};
+
+function go(page, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('page-title').textContent = pageTitles[page];
+  document.getElementById('topbar-btn-label').textContent = pageBtns[page];
+  if(page==='criancas') renderCriancas();
+  if(page==='presencas') renderPresencas();
+  if(page==='pagamentos') renderPag();
+  if(page==='funcionarios') renderFuncionarios();
+  if(page==='relatorios') renderBarChart();
+}
+
+function topAction(){
+  const page = document.querySelector('.page.active').id.replace('page-','');
+  alert(pageBtns[page]+' — funcionalidade activa');
+}
+
+// ── CRIANÇAS ─────────────────────────────────────────────────
+function renderCriancas(filter='', sala='', estado=''){
+  const tbody = document.getElementById('criancas-body');
+  const list = criancas.filter(c=>{
+    const matchQ = !filter || c.nome.toLowerCase().includes(filter.toLowerCase());
+    const matchS = !sala || c.sala===sala;
+    const matchE = !estado || 'Activo'===estado;
+    return matchQ && matchS && matchE;
+  });
+  tbody.innerHTML = list.map(c=>`
+    <tr>
+      <td><span style="color:var(--muted)">#${c.id}</span></td>
+      <td style="display:flex;align-items:center;gap:8px;padding-top:11px">
+        <span style="width:28px;height:28px;border-radius:50%;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0">🎒</span>
+        <span>${c.nome}</span>
+      </td>
+      <td>${c.sala}</td>
+      <td>${c.enc}</td>
+      <td>${c.tel}</td>
+      <td>${c.mens.toLocaleString('pt-PT')} Kz${c.terapia?' <span class="badge badge-yellow" style="font-size:10px">+Terapia</span>':''}</td>
+      <td><span class="badge badge-green">Activo</span></td>
+      <td>
+        <button onclick="alert('Editar: ${c.nome}')" style="background:none;border:none;cursor:pointer;padding:3px 6px;color:var(--accent);font-size:14px">✏️</button>
+        <button onclick="if(confirm('Eliminar ${c.nome}?'))alert('Eliminado')" style="background:none;border:none;cursor:pointer;padding:3px 6px;color:var(--danger);font-size:14px">🗑️</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterCriancas(v){ renderCriancas(v, document.querySelector('[onchange*=filterBySala]')?.value||'', ''); }
+function filterBySala(v){ renderCriancas('', v, ''); }
+function filterByEstado(v){ renderCriancas('', '', v); }
+
+// ── PRESENÇAS ─────────────────────────────────────────────────
+function switchSala(sala, el){
+  currentSala = sala;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderPresencas();
+}
+
+function renderPresencas(){
+  const salaFull = salaBySala[currentSala];
+  const list = criancas.filter(c=>c.sala===salaFull);
+  document.getElementById('pres-header').innerHTML = `Lista de Presenças — ${salaFull} <span style="color:var(--muted);font-weight:400;float:right">2026-06-24</span>`;
+  const presentes = list.filter(c=>presEstado[c.nome]==='Presente').length;
+  const faltas = list.filter(c=>presEstado[c.nome]==='Falta').length;
+  const just = list.filter(c=>presEstado[c.nome]==='Justificada').length;
+  const doenc = list.filter(c=>presEstado[c.nome]==='Doença').length;
+  document.getElementById('p-total').textContent = list.length;
+  document.getElementById('p-pres').textContent = presentes;
+  document.getElementById('p-falt').textContent = faltas;
+  document.getElementById('p-just').textContent = just;
+  document.getElementById('p-doenc').textContent = doenc;
+  const estados = ['Presente','Falta','Justificada','Doença'];
+  const cls = {'Presente':'presente','Falta':'falta','Justificada':'justificada','Doença':'doenca'};
+  const sym = {'Presente':'✓','Falta':'✗','Justificada':'J','Doença':'D'};
+  document.getElementById('pres-body').innerHTML = list.map((c,i)=>`
+    <tr>
+      <td style="color:var(--muted);width:40px">${i+1}</td>
+      <td>${c.nome}</td>
+      <td>
+        <span class="pres-state ${cls[presEstado[c.nome]||'Falta']}">
+          ${sym[presEstado[c.nome]||'Falta']} ${presEstado[c.nome]||'Falta'}
+        </span>
+      </td>
+      <td>
+        <select class="alterar-btn" onchange="alterarPresenca('${c.nome}',this.value)">
+          ${estados.map(e=>`<option${presEstado[c.nome]===e?' selected':''}>${e}</option>`).join('')}
+        </select>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function alterarPresenca(nome, estado){
+  presEstado[nome] = estado;
+  renderPresencas();
+}
+
+// ── PAGAMENTOS ────────────────────────────────────────────────
+function renderPag(){
+  const mes = document.getElementById('pag-mes')?.value||'Junho';
+  const turma = document.getElementById('pag-turma')?.value||'';
+  const est = document.getElementById('pag-estado')?.value||'';
+  const list = criancas.filter(c=>{
+    const matchT = !turma || c.sala===turma;
+    const matchE = !est || pagEstado[c.id]===est;
+    return matchT && matchE;
+  });
+  const pagos = list.filter(c=>pagEstado[c.id]==='Pago').length;
+  const pend = list.filter(c=>pagEstado[c.id]==='Pendente').length;
+  const atra = list.filter(c=>pagEstado[c.id]==='Atrasado').length;
+  const totalRec = list.filter(c=>pagEstado[c.id]==='Pago').reduce((s,c)=>s+c.mens,0);
+  document.getElementById('pag-pago-n').textContent = pagos;
+  document.getElementById('pag-pend-n').textContent = pend;
+  document.getElementById('pag-atra-n').textContent = atra;
+  document.getElementById('pag-total').textContent = totalRec.toLocaleString('pt-PT')+' Kz';
+  document.getElementById('divida-total').textContent = criancas.reduce((s,c)=>s+(pagEstado[c.id]==='Pago'?0:c.mens),0).toLocaleString('pt-PT')+' Kz';
+
+  const stateBadge = {
+    'Pago':'<span class="badge badge-green">Pago</span>',
+    'Pendente':'<span class="badge badge-yellow">Pendente</span>',
+    'Atrasado':'<span class="badge badge-red">Atrasado</span>'
+  };
+  document.getElementById('pag-body').innerHTML = list.map(c=>`
+    <tr>
+      <td>${c.nome}</td>
+      <td>${c.sala}</td>
+      <td>${mes}</td>
+      <td><strong>${c.mens.toLocaleString('pt-PT')} Kz</strong></td>
+      <td style="color:var(--muted)">10/06/2026</td>
+      <td>${stateBadge[pagEstado[c.id]||'Pendente']}</td>
+      <td style="color:var(--muted)">—</td>
+      <td>
+        ${pagEstado[c.id]==='Pago'
+          ?'<span style="color:var(--accent2);font-size:12px">✅ Pago</span>'
+          :`<button class="btn-green btn" onclick="marcarPago(${c.id})">✓ Marcar Pago</button>`
+        }
+      </td>
+    </tr>
+  `).join('');
+}
+
+function marcarPago(id){
+  pagEstado[id]='Pago';
+  renderPag();
+}
+
+function filterPag(v){
+  // simple search (rebuild with filter)
+  renderPag();
+}
+
+// ── FUNCIONÁRIOS ──────────────────────────────────────────────
+function renderFuncionarios(){
+  const emojis = ['👩‍💼','👩‍🏫','👩‍🏫','👩‍🏫','👨‍🏫','🧹','🩺','👩‍🍳','👨‍🏫','🚗'];
+  document.getElementById('func-grid').innerHTML = funcionarios.map((f,i)=>`
+    <div class="func-card">
+      <span class="badge badge-green">Activo</span>
+      <div class="func-avatar">${emojis[i]}</div>
+      <div class="func-name">${f.nome}</div>
+      <div class="func-role">${f.cargo}</div>
+      <div class="func-info">
+        <span>📞 ${f.tel}</span>
+        <span>✉️ ${f.email}</span>
+        <span>📅 Contratado em ${f.admissao}</span>
+      </div>
+      <div class="func-sal">${f.sal.toLocaleString('pt-PT')} Kz / mês</div>
+      <div class="func-actions">
+        <button onclick="alert('Editar: ${f.nome}')">✏️</button>
+        <button onclick="if(confirm('Eliminar ${f.nome}?'))alert('Eliminado')" style="color:var(--danger)">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── RELATÓRIOS — BAR CHART ────────────────────────────────────
+function renderBarChart(){
+  const total = 3299150;
+  const dados = [
+    {mes:"Janeiro",rec:3299150,div:0},
+    {mes:"Fevereiro",rec:3299150,div:0},
+    {mes:"Março",rec:3299150,div:0},
+    {mes:"Abril",rec:3299150,div:0},
+    {mes:"Maio",rec:3299150,div:0},
+    {mes:"Junho",rec:0,div:3299150},
+    {mes:"Julho",rec:0,div:3299150},
+    {mes:"Agosto",rec:0,div:3299150},
+    {mes:"Setembro",rec:0,div:3299150},
+    {mes:"Outubro",rec:0,div:3299150},
+    {mes:"Novembro",rec:0,div:3299150},
+    {mes:"Dezembro",rec:0,div:3299150},
+  ];
+  document.getElementById('bar-chart').innerHTML = dados.map(d=>{
+    const pct = Math.round(d.rec/total*100);
+    const pctD = Math.round(d.div/total*100);
+    const val = d.rec>0 ? d.rec.toLocaleString('pt-PT') : '';
+    return `
+      <div class="bar-row">
+        <div class="bar-month">${d.mes}</div>
+        <div class="bar-track">
+          ${d.rec>0?`<div class="bar-fill green" style="width:${pct}%">${val}</div>`:''}
+          ${d.div>0?`<div class="bar-fill red" style="width:${pctD}%"></div>`:''}
+        </div>
+        <div class="bar-pct">${pct>0?pct+'% cobrança':'0% cobrança'}</div>
+      </div>`;
+  }).join('');
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+renderCriancas();
+renderPresencas();
+renderPag();
+renderFuncionarios();
+renderBarChart();
+</script>
+</body>
+</html>
